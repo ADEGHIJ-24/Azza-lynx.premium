@@ -1,129 +1,241 @@
--- AZZA x LYNX PREMIUM
--- Safe UI starter for your own Roblox experience
--- Place this as a LocalScript in StarterPlayerScripts
+
+--==================================================
+-- AZZA x LYNX PREMIUM | AUTO DETECT V2.0
+-- LocalScript for your own Roblox experience
+--==================================================
 
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local UserInputService = game:GetService("UserInputService")
 
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
 
+local GAME_LIST = {
+    ["Blox Fruits"] = {
+        "Info Level",
+        "Panduan Quest",
+        "Build Karakter",
+        "Statistik"
+    },
+
+    ["Grow a Garden"] = {
+        "Kalkulator Panen",
+        "Info Tanaman",
+        "Panduan Kebun",
+        "Statistik"
+    },
+
+    ["Plants vs Brainrots"] = {
+        "Info Tanaman",
+        "Panduan Strategi",
+        "Statistik"
+    },
+
+    ["99 Nights in the Forest"] = {
+        "Panduan Bertahan",
+        "Checklist Item",
+        "Info Survival"
+    },
+
+    ["Steal a Brainrot"] = {
+        "Kalkulator Uang",
+        "Info Karakter",
+        "Panduan"
+    },
+
+    ["Steal an Egg"] = {
+        "Info Egg",
+        "Panduan",
+        "Statistik"
+    },
+
+    ["Break and Steal Egg"] = {
+        "Info Egg",
+        "Panduan",
+        "Statistik"
+    },
+
+    ["Fish It"] = {
+        "Statistik Pancing",
+        "Penghitung Ikan",
+        "Panduan Memancing"
+    }
+}
+
+local function detectGame()
+    local success, info = pcall(function()
+        return MarketplaceService:GetProductInfo(
+            game.PlaceId
+        )
+    end)
+
+    if not success or not info then
+        return "Unknown Game"
+    end
+
+    local name = string.lower(info.Name)
+
+    for gameName in pairs(GAME_LIST) do
+        if string.find(
+            name,
+            string.lower(gameName),
+            1,
+            true
+        ) then
+            return gameName
+        end
+    end
+
+    return info.Name or "Unknown Game"
+end
+
+local detectedGame = detectGame()
+
+-- GUI
 local gui = Instance.new("ScreenGui")
 gui.Name = "AZZA_LYNX_PREMIUM"
 gui.ResetOnSpawn = false
-gui.Parent = playerGui
+gui.Parent = PlayerGui
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 320, 0, 300)
-main.Position = UDim2.new(0.5, -160, 0.5, -150)
-main.BackgroundColor3 = Color3.fromRGB(10, 15, 30)
+main.Size = UDim2.fromOffset(330, 390)
+main.Position = UDim2.new(0.5, -165, 0.5, -195)
+main.BackgroundColor3 = Color3.fromRGB(8, 14, 29)
 main.BorderSizePixel = 0
 main.Active = true
 main.Draggable = true
 main.Parent = gui
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = main
+Instance.new("UICorner", main).CornerRadius =
+    UDim.new(0, 12)
 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(0, 140, 255)
-stroke.Thickness = 2
-stroke.Parent = main
+local outline = Instance.new("UIStroke")
+outline.Color = Color3.fromRGB(0, 145, 255)
+outline.Thickness = 2
+outline.Parent = main
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -50, 0, 45)
-title.Position = UDim2.new(0, 12, 0, 0)
+title.Size = UDim2.new(1, -55, 0, 45)
+title.Position = UDim2.fromOffset(12, 0)
 title.BackgroundTransparency = 1
-title.Text = "AZZA × LYNX PREMIUM"
-title.TextColor3 = Color3.fromRGB(80, 180, 255)
-title.TextSize = 18
+title.Text = "AZZA x LYNX PREMIUM"
+title.TextColor3 = Color3.fromRGB(65, 175, 255)
 title.Font = Enum.Font.GothamBold
+title.TextSize = 17
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = main
 
 local minimize = Instance.new("TextButton")
-minimize.Size = UDim2.new(0, 35, 0, 30)
+minimize.Size = UDim2.fromOffset(35, 30)
 minimize.Position = UDim2.new(1, -43, 0, 7)
 minimize.Text = "-"
-minimize.TextSize = 22
 minimize.TextColor3 = Color3.new(1, 1, 1)
-minimize.BackgroundColor3 = Color3.fromRGB(20, 70, 120)
+minimize.BackgroundColor3 = Color3.fromRGB(15, 75, 130)
 minimize.Parent = main
 
-local minCorner = Instance.new("UICorner")
-minCorner.CornerRadius = UDim.new(0, 8)
-minCorner.Parent = minimize
+Instance.new("UICorner", minimize).CornerRadius =
+    UDim.new(0, 7)
 
 local content = Instance.new("Frame")
-content.Size = UDim2.new(1, -20, 1, -60)
-content.Position = UDim2.new(0, 10, 0, 50)
+content.Position = UDim2.fromOffset(10, 52)
+content.Size = UDim2.new(1, -20, 1, -62)
 content.BackgroundTransparency = 1
 content.Parent = main
 
-local function makeLabel(text, y)
+local function createLabel(text, y, height)
     local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, 0, 0, 35)
-    label.Position = UDim2.new(0, 0, 0, y)
-    label.BackgroundColor3 = Color3.fromRGB(18, 30, 52)
+    label.Size = UDim2.new(1, 0, 0, height or 38)
+    label.Position = UDim2.fromOffset(0, y)
+    label.BackgroundColor3 = Color3.fromRGB(17, 30, 52)
     label.TextColor3 = Color3.fromRGB(220, 235, 255)
-    label.Text = text
-    label.TextSize = 14
     label.Font = Enum.Font.Gotham
+    label.TextSize = 13
+    label.Text = text
     label.Parent = content
 
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, 7)
-    c.Parent = label
+    Instance.new("UICorner", label).CornerRadius =
+        UDim.new(0, 7)
 
     return label
 end
 
-local gameLabel = makeLabel(
-    "Game ID: " .. tostring(game.PlaceId),
-    5
+createLabel("AUTO DETECT: ACTIVE", 0)
+
+createLabel("Game: " .. detectedGame, 45, 45)
+
+createLabel("Place ID: " .. tostring(game.PlaceId), 95)
+
+createLabel("Player: " .. Player.Name, 140)
+
+local heading = Instance.new("TextLabel")
+heading.Position = UDim2.fromOffset(0, 190)
+heading.Size = UDim2.new(1, 0, 0, 28)
+heading.BackgroundTransparency = 1
+heading.Text = "GAME FEATURES"
+heading.TextColor3 = Color3.fromRGB(65, 175, 255)
+heading.Font = Enum.Font.GothamBold
+heading.TextSize = 14
+heading.TextXAlignment = Enum.TextXAlignment.Left
+heading.Parent = content
+
+local featureList = Instance.new("ScrollingFrame")
+featureList.Position = UDim2.fromOffset(0, 220)
+featureList.Size = UDim2.new(1, 0, 0, 105)
+featureList.BackgroundTransparency = 1
+featureList.BorderSizePixel = 0
+featureList.ScrollBarThickness = 3
+featureList.Parent = content
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 5)
+layout.Parent = featureList
+
+local features = GAME_LIST[detectedGame]
+
+if features then
+    for _, feature in ipairs(features) do
+        local button = Instance.new("TextButton")
+        button.Size = UDim2.new(1, -5, 0, 32)
+        button.BackgroundColor3 = Color3.fromRGB(15, 65, 110)
+        button.TextColor3 = Color3.new(1, 1, 1)
+        button.Font = Enum.Font.Gotham
+        button.TextSize = 12
+        button.Text = feature
+        button.Parent = featureList
+
+        Instance.new("UICorner", button).CornerRadius =
+            UDim.new(0, 6)
+
+        button.MouseButton1Click:Connect(function()
+            heading.Text = feature
+            print("AZZA selected: " .. feature)
+        end)
+    end
+else
+    createLabel(
+        "Game belum didukung. Auto Detect tetap aktif.",
+        330,
+        35
+    )
+end
+
+featureList.CanvasSize = UDim2.fromOffset(
+    0,
+    layout.AbsoluteContentSize.Y
 )
-
-makeLabel("Status: AZZA UI Loaded", 48)
-makeLabel("Auto Detect: Active", 91)
-makeLabel("Version: 1.0 PREMIUM", 134)
-
-local info = Instance.new("TextLabel")
-info.Size = UDim2.new(1, 0, 0, 45)
-info.Position = UDim2.new(0, 0, 0, 180)
-info.BackgroundTransparency = 1
-info.Text = "AZZA × LYNX\nWelcome, " .. player.Name
-info.TextColor3 = Color3.fromRGB(80, 180, 255)
-info.TextSize = 14
-info.Font = Enum.Font.GothamBold
-info.Parent = content
 
 local minimized = false
 
 minimize.MouseButton1Click:Connect(function()
     minimized = not minimized
+    content.Visible = not minimized
+    main.Size = minimized
+        and UDim2.fromOffset(330, 45)
+        or UDim2.fromOffset(330, 390)
 
-    if minimized then
-        content.Visible = false
-        main:TweenSize(
-            UDim2.new(0, 320, 0, 45),
-            Enum.EasingDirection.Out,
-            Enum.EasingStyle.Quad,
-            0.2,
-            true
-        )
-        minimize.Text = "+"
-    else
-        main:TweenSize(
-            UDim2.new(0, 320, 0, 300),
-            Enum.EasingDirection.Out,
-            Enum.EasingStyle.Quad,
-            0.2,
-            true
-        )
-        content.Visible = true
-        minimize.Text = "-"
-    end
+    minimize.Text = minimized and "+" or "-"
 end)
 
 print("AZZA x LYNX PREMIUM loaded!")
+print("Detected game: " .. detectedGame)
